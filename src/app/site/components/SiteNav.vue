@@ -7,10 +7,12 @@ import { sitePage, siteRouteName, SITE_PORTAL_NAMES, type SitePortal } from '../
 import { LOGO } from '../site';
 
 /**
- * The floating white navbar, fixed to the top of the window so it stays in
- * reach while the visitor scrolls: the portal's mark, its pages (two of them
- * open a short menu), the SMP/SMA switch on the Yayasan site or the way back
- * to it on a school's, and the orange PPDB button. Phones get a menu sheet.
+ * The site's navbar, fixed to the top of the window so it stays in reach
+ * while the visitor scrolls: the portal's mark, its pages (two of them open a
+ * short menu), the SMP/SMA switch on the Yayasan site or the way back to it on
+ * a school's, and the orange PPDB button. Phones get a menu sheet. At the top
+ * of the page it floats as a white card over the hero; once the page scrolls
+ * it docks into a full-width bar, so no content shows above or beside it.
  */
 const props = defineProps<{ portal: SitePortal }>();
 const route = useRoute();
@@ -76,18 +78,25 @@ const onDocument = (event: MouseEvent) => {
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape' && (openMenu.value || sheet.value)) closeAll();
 };
+const docked = ref(false);
+const onScroll = () => {
+  docked.value = window.scrollY > 8;
+};
 onMounted(() => {
   document.addEventListener('click', onDocument);
   document.addEventListener('keydown', onKey);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 });
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocument);
   document.removeEventListener('keydown', onKey);
+  window.removeEventListener('scroll', onScroll);
 });
 </script>
 
 <template>
-  <header ref="root" class="sn" :class="`sn--${portal}`">
+  <header ref="root" class="sn" :class="[`sn--${portal}`, { 'sn--docked': docked }]">
     <div class="sn-wrap">
       <div class="sn-bar">
         <RouterLink :to="{ name: siteRouteName(portal, 'home') }" class="sn-brand" :aria-label="`${names.name}, beranda`">
@@ -154,15 +163,29 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.sn { position: fixed; top: 20px; right: 0; left: 0; z-index: 20; pointer-events: none; }
+/*
+ * --gut is the page's side gutter, the same as .s-wrap's (1280px wide, 32px
+ * padding): the floating card sits inside it, and the docked bar keeps its
+ * content on it, so the mark lines up with the page below.
+ */
+.sn {
+  --gut: max(32px, calc((100% - 1216px) / 2));
+  position: fixed;
+  top: 20px;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  transition: top .2s ease;
+}
 /* Only the bar and its sheet take clicks; the side gutters let the page under them through. */
 .sn-bar, .sn-sheet { pointer-events: auto; }
-.sn-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .sn-bar {
   display: flex;
   height: 70px;
   align-items: center;
   gap: 18px;
+  margin: 0 var(--gut);
   padding: 0 12px 0 22px;
   border: 1px solid rgba(19, 33, 26, .08);
   border-radius: 20px;
@@ -170,6 +193,16 @@ onBeforeUnmount(() => {
   box-shadow: var(--ab-shadow-pop);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
+  transition: margin .2s ease, padding .2s ease, border-radius .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.sn--docked { top: 0; }
+.sn--docked .sn-bar {
+  margin: 0;
+  padding: 0 var(--gut);
+  border-color: transparent transparent rgba(19, 33, 26, .1);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
 }
 .sn-brand { display: flex; min-width: 0; align-items: center; gap: 12px; }
 .sn-logo { display: grid; flex: none; width: 40px; height: 40px; place-items: center; padding: 6px; border-radius: 11px; background: #FFF1E6; }
@@ -210,7 +243,7 @@ onBeforeUnmount(() => {
   display: grid;
   max-height: calc(100dvh - 120px);
   gap: 14px;
-  margin-top: 10px;
+  margin: 10px var(--gut) 0;
   padding: 16px;
   overflow-y: auto;
   border: 1px solid var(--ab-line);
@@ -239,8 +272,8 @@ onBeforeUnmount(() => {
   .sn--smp .sn-burger, .sn--sma .sn-burger { display: grid; }
 }
 @media (max-width: 640px) {
-  .sn { top: 12px; }
-  .sn-wrap { padding: 0 16px; }
+  .sn { --gut: 16px; top: 12px; }
+  .sn--docked { top: 0; }
   .sn-bar { height: 62px; gap: 8px; padding: 0 8px 0 12px; border-radius: 18px; }
   .sn-brand { gap: 8px; }
   .sn-brand :deep(.brand-text small), .sn-name small { display: none; }
@@ -251,6 +284,9 @@ onBeforeUnmount(() => {
   .sn-name b { font-size: 14px; line-height: 1.1; white-space: normal; }
   .sn-ppdb { height: 40px; padding: 0 12px; font-size: 13px; }
   .sn-burger { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn, .sn-bar { transition: none; }
 }
 /* On the narrowest phones the button says just "PPDB", leaving the name its two lines. */
 @media (max-width: 400px) {
