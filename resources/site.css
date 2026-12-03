@@ -8,6 +8,9 @@
 .site { --acc: var(--ab-sma); --acc-deep: var(--ab-sma-deep); --acc-soft: #FFF1E6; }
 .site--smp { --acc: var(--ab-smp); --acc-deep: var(--ab-smp-deep); --acc-soft: var(--ab-green-soft); }
 
+/* The navbar stays fixed over the page: anchors and keyboard focus stop below it, not under it. */
+html:has(.site) { scroll-padding-top: 110px; }
+
 .site img { display: block; max-width: 100%; }
 .s-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .s-sec { padding-top: 110px; }
