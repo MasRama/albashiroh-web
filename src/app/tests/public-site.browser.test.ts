@@ -288,4 +288,26 @@ describe('the public site', () => {
     expect(container.querySelector<HTMLAnchorElement>('.pd-form a')?.href).toContain('https://wa.me/6281100000002');
     expect(container.querySelector('.pd-flow')).toBeNull();
   });
+
+  it('floats the navbar at the top of the page and docks it to the window edge once the visitor scrolls', async () => {
+    const scrollTo = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    };
+    try {
+      await visit('/');
+      const nav = container.querySelector('header.sn');
+      expect(nav?.classList.contains('sn--docked')).toBe(false);
+
+      scrollTo(400);
+      await nextTick();
+      expect(nav?.classList.contains('sn--docked')).toBe(true);
+
+      scrollTo(0);
+      await nextTick();
+      expect(nav?.classList.contains('sn--docked')).toBe(false);
+    } finally {
+      scrollTo(0);
+    }
+  });
 });
