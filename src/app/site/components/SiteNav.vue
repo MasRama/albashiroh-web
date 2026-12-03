@@ -7,9 +7,10 @@ import { sitePage, siteRouteName, SITE_PORTAL_NAMES, type SitePortal } from '../
 import { LOGO } from '../site';
 
 /**
- * The floating white navbar: the portal's mark, its pages (two of them open
- * a short menu), the SMP/SMA switch on the Yayasan site or the way back to it
- * on a school's, and the orange PPDB button. Phones get a menu sheet.
+ * The floating white navbar, fixed to the top of the window so it stays in
+ * reach while the visitor scrolls: the portal's mark, its pages (two of them
+ * open a short menu), the SMP/SMA switch on the Yayasan site or the way back
+ * to it on a school's, and the orange PPDB button. Phones get a menu sheet.
  */
 const props = defineProps<{ portal: SitePortal }>();
 const route = useRoute();
@@ -153,7 +154,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.sn { position: absolute; top: 20px; right: 0; left: 0; z-index: 20; }
+.sn { position: fixed; top: 20px; right: 0; left: 0; z-index: 20; pointer-events: none; }
+/* Only the bar and its sheet take clicks; the side gutters let the page under them through. */
+.sn-bar, .sn-sheet { pointer-events: auto; }
 .sn-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .sn-bar {
   display: flex;
