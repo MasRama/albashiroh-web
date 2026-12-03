@@ -289,6 +289,36 @@ describe('the public site', () => {
     expect(container.querySelector('.pd-flow')).toBeNull();
   });
 
+  it('shows a school card on the Yayasan home without a photo panel until the school sets a hero photo', async () => {
+    await visit('/');
+    const cards = [...container.querySelectorAll('.yh-portal')];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.classList.contains('yh-portal--bare')).toBe(true);
+      expect(card.querySelector('.yh-portal-pic')).toBeNull();
+    }
+    application?.unmount();
+    application = undefined;
+    forgetPortals();
+
+    // The SMP's settings name a hero photo: its card shows it, the SMA's stays bare.
+    const photo = '11111111-1111-4111-8111-111111111111';
+    const serverFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await serverFetch(input, init);
+      if (!String(input).endsWith('/api/site/smp')) return response;
+      const body = (await response.json()) as { data: { settings: { heroImageId: string | null }; images: Record<string, unknown> } };
+      body.data.settings.heroImageId = photo;
+      body.data.images[photo] = { id: photo, alt: 'Gedung SMP', width: 1600, height: 900, sm: `/media/${photo}/sm.webp`, md: `/media/${photo}/md.webp`, lg: `/media/${photo}/lg.webp` };
+      return Response.json(body);
+    });
+    await visit('/');
+    const smp = container.querySelector('.yh-portal--smp');
+    expect(smp?.classList.contains('yh-portal--bare')).toBe(false);
+    expect(smp?.querySelector('.yh-portal-pic img')?.getAttribute('src')).toContain(`/media/${photo}/`);
+    expect(container.querySelector('.yh-portal--sma .yh-portal-pic')).toBeNull();
+  });
+
   it('floats the navbar at the top of the page and docks it to the window edge once the visitor scrolls', async () => {
     const scrollTo = (y: number) => {
       Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
