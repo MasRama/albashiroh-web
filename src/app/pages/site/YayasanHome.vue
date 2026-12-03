@@ -112,7 +112,7 @@ const whatsapp = computed(() => (settings.value?.contact.whatsapp ? whatsappLink
           <p class="s-lead yh-lead">{{ home.text('schools.lead') }}</p>
         </div>
         <div class="yh-portals">
-          <article v-for="school in schools" :key="school.portal" class="yh-portal" :class="`yh-portal--${school.portal}`">
+          <article v-for="school in schools" :key="school.portal" class="yh-portal" :class="[`yh-portal--${school.portal}`, { 'yh-portal--bare': !school.image }]">
             <div class="yh-portal-in">
               <span class="yh-portal-logo"><img :src="LOGO[school.portal]" alt="" width="64" height="64" loading="lazy" /></span>
               <p class="yh-portal-level">Jenjang {{ school.portal.toUpperCase() }}</p>
@@ -123,7 +123,8 @@ const whatsapp = computed(() => (settings.value?.contact.whatsapp ? whatsappLink
                 Masuk portal {{ school.portal.toUpperCase() }} <ArrowRight :size="17" :stroke-width="2.3" aria-hidden="true" />
               </RouterLink>
             </div>
-            <div class="yh-portal-pic"><div><SitePhoto :image="school.image" :title="school.name" :tone="school.portal === 'smp' ? 'forest' : 'ink'" sizes="210px" /></div></div>
+            <!-- Only a school's own hero photo; an empty panel would just repeat the name beside it. -->
+            <div v-if="school.image" class="yh-portal-pic"><div><SitePhoto :image="school.image" :title="school.name" :tone="school.portal === 'smp' ? 'forest' : 'ink'" sizes="180px" /></div></div>
           </article>
         </div>
       </div>
@@ -248,19 +249,21 @@ const whatsapp = computed(() => (settings.value?.contact.whatsapp ? whatsappLink
 .yh-tahfidz-t { display: block; margin-top: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 
 .yh-portals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.yh-portal { display: grid; min-height: 400px; grid-template-columns: 1fr 210px; overflow: hidden; border-radius: 28px; color: #fff; }
+/* A compact card: the logo beside the level and name, then the tagline, chips and button across the card. */
+.yh-portal { display: grid; grid-template-columns: 1fr 180px; overflow: hidden; border-radius: 24px; color: #fff; }
+.yh-portal--bare { grid-template-columns: 1fr; }
 .yh-portal--smp { background: var(--ab-smp); }
 .yh-portal--sma { background: var(--ab-sma); }
-.yh-portal-in { display: flex; flex-direction: column; padding: 36px 36px 34px; }
-.yh-portal-logo { display: grid; width: 64px; height: 64px; place-items: center; padding: 10px; border-radius: 18px; background: #fff; }
+.yh-portal-in { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-content: start; align-items: center; column-gap: 16px; padding: 28px 30px; }
+.yh-portal-logo { display: grid; width: 56px; height: 56px; grid-row: span 2; place-items: center; padding: 9px; border-radius: 16px; background: #fff; }
 .yh-portal-logo img { width: 100%; height: 100%; object-fit: contain; }
-.yh-portal-level { margin: 26px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.yh-portal h3 { margin: 8px 0 0; font-family: var(--ab-display); font-size: 38px; font-weight: 800; letter-spacing: -.035em; line-height: .98; }
-.yh-portal-tag { max-width: 330px; margin: 12px 0 0; font-size: 16px; opacity: .88; }
-.yh-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
-.yh-chips li { padding: 7px 12px; border: 1.5px solid rgba(255, 255, 255, .4); border-radius: 10px; font-size: 13.5px; font-weight: 700; }
-.yh-portal-go { align-self: flex-start; margin-top: auto; }
-.yh-portal-in .yh-chips { margin-bottom: 28px; }
+.yh-portal-level { align-self: end; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.yh-portal h3 { align-self: start; margin: 4px 0 0; font-family: var(--ab-display); font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.yh-portal-tag, .yh-chips, .yh-portal-go { grid-column: 1 / -1; }
+.yh-portal-tag { margin: 18px 0 0; font-size: 15.5px; opacity: .88; }
+.yh-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; padding: 0; list-style: none; }
+.yh-chips li { padding: 6px 11px; border: 1.5px solid rgba(255, 255, 255, .4); border-radius: 10px; font-size: 13px; font-weight: 700; }
+.yh-portal-go { justify-self: start; }
 .yh-portal-pic { padding: 12px 12px 12px 0; }
 .yh-portal-pic > div { height: 100%; overflow: hidden; border-radius: 20px; }
 
@@ -308,11 +311,9 @@ const whatsapp = computed(() => (settings.value?.contact.whatsapp ? whatsappLink
   .yh-tahfidz-n span { font-size: 18px; }
   .yh-tahfidz-t { font-size: 13.5px; }
   .yh-portals { grid-template-columns: 1fr; gap: 14px; }
-  .yh-portal { min-height: 0; border-radius: 24px; }
-  .yh-portal-in { padding: 26px 22px 24px; }
-  .yh-portal-logo { width: 54px; height: 54px; border-radius: 15px; }
-  .yh-portal-level { margin-top: 20px; }
-  .yh-portal h3 { font-size: 30px; }
+  .yh-portal-in { grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; padding: 22px 20px; }
+  .yh-portal-logo { width: 48px; height: 48px; padding: 8px; border-radius: 14px; }
+  .yh-portal h3 { font-size: 23px; }
   .yh-portal-tag { font-size: 15px; }
   .yh-chips li { font-size: 12.5px; }
   .yh-quran { border-radius: 24px; }
