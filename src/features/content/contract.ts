@@ -279,7 +279,7 @@ export const entryInputSchema = z.object({
   imageId: id.nullable().default(null),
   fileId: id.nullable().default(null),
   date: z.iso.date('Tanggal tidak valid').nullable().default(null),
-  fields: z.record(z.string().max(40), z.string().trim().max(500)).default({}),
+  fields: z.record(z.string().max(40), z.string().trim().max(500)).default(() => ({})),
   status: z.enum(ENTRY_STATUSES).default('draft'),
 });
 export type EntryInput = z.infer<typeof entryInputSchema>;
@@ -409,26 +409,26 @@ export const portalSettingsSchema = z.object({
   heroTitle: text(140),
   heroIntro: text(400),
   heroImageId: id.nullable().default(null),
-  video: z.object({ url: videoLink, posterId: id.nullable().default(null) }).default({ url: '', posterId: null }),
+  video: z.object({ url: videoLink, posterId: id.nullable().default(null) }).default(() => ({ url: '', posterId: null })),
   /** The home page's sections: which are taken off, and the texts written over their fallbacks (see `home.ts`). */
   home: z
     .object({
-      hidden: z.array(z.string().max(40)).max(40).default([]),
-      text: z.record(z.string().max(60), z.string().trim().max(600)).default({}),
+      hidden: z.array(z.string().max(40)).max(40).default(() => ([])),
+      text: z.record(z.string().max(60), z.string().trim().max(600)).default(() => ({})),
     })
-    .default({ hidden: [], text: {} }),
+    .default(() => ({ hidden: [], text: {} })),
   accreditation: text(10),
-  stats: z.array(z.object({ value: text(16), label: text(60) })).max(4, 'Paling banyak 4 angka').default([]),
+  stats: z.array(z.object({ value: text(16), label: text(60) })).max(4, 'Paling banyak 4 angka').default(() => ([])),
   visi: text(400),
-  misi: z.array(z.string().trim().min(1).max(300)).max(12, 'Paling banyak 12 butir').default([]),
+  misi: z.array(z.string().trim().min(1).max(300)).max(12, 'Paling banyak 12 butir').default(() => ([])),
   profil: html,
   prakata: z
     .object({ name: text(120), role: text(120), photoId: id.nullable().default(null), body: html })
-    .default({ name: '', role: '', photoId: null, body: '' }),
+    .default(() => ({ name: '', role: '', photoId: null, body: '' })),
   kompetensi: z
     .array(z.object({ name: text(80), detail: text(160), target: text(60) }))
     .max(20, 'Paling banyak 20 baris')
-    .default([]),
+    .default(() => ([])),
   takhosus: html,
   keasramaan: html,
   contact: z
@@ -444,10 +444,10 @@ export const portalSettingsSchema = z.object({
       youtube: webLink,
       tiktok: webLink,
     })
-    .default({ address: '', area: '', phone: '', whatsapp: '', email: '', mapQuery: '', instagram: '', facebook: '', youtube: '', tiktok: '' }),
+    .default(() => ({ address: '', area: '', phone: '', whatsapp: '', email: '', mapQuery: '', instagram: '', facebook: '', youtube: '', tiktok: '' })),
   ppdb: z
     .object({ intro: text(600), flow: html, brochureFileId: id.nullable().default(null) })
-    .default({ intro: '', flow: '', brochureFileId: null }),
+    .default(() => ({ intro: '', flow: '', brochureFileId: null })),
 });
 export type PortalSettings = z.infer<typeof portalSettingsSchema>;
 

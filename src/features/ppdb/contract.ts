@@ -216,9 +216,9 @@ export const ppdbSettingsSchema = z.object({
   /** Per level: payment and next steps, plain text shown on the success screen. */
   nextSteps: z
     .object({ smp: z.string().trim().max(2000).default(''), sma: z.string().trim().max(2000).default('') })
-    .default({ smp: '', sma: '' }),
+    .default(() => ({ smp: '', sma: '' })),
   /** Per level: the parents' WhatsApp group. */
-  groupLink: z.object({ smp: groupLink, sma: groupLink }).default({ smp: '', sma: '' }),
+  groupLink: z.object({ smp: groupLink, sma: groupLink }).default(() => ({ smp: '', sma: '' })),
 });
 export type PpdbSettings = z.infer<typeof ppdbSettingsSchema>;
 
