@@ -76,12 +76,13 @@ const HEAVY_TESTS = [
 
 const fastOnly = process.env.NARA_TEST_FAST === '1';
 
-// A file that replaces modules with vi.mock needs its own module registry, so
-// it cannot share a worker (`isolate: false`) with files that import the real
-// module. Those files run in the *-isolated projects; everything else shares.
+// A file that replaces or reloads modules (vi.mock, vi.resetModules) needs its
+// own module registry, so it cannot share a worker (`isolate: false`) with
+// files that import the real module. Those files run in the *-isolated
+// projects; everything else shares.
 const MOCKS_MODULES = globSync(['src/**/*.test.ts', 'tests/v3/**/*.test.ts'], { cwd: r('.') })
   .map((file) => file.split(path.sep).join('/'))
-  .filter((file) => /\bvi\.(?:mock|doMock)\(/.test(readFileSync(r(file), 'utf8')))
+  .filter((file) => /\bvi\.(?:mock|doMock|resetModules)\(/.test(readFileSync(r(file), 'utf8')))
   .sort();
 const isBrowserTest = (file) => BROWSER_TESTS.includes(file) || file.endsWith('.browser.test.ts');
 const NODE_MOCKS = MOCKS_MODULES.filter((file) => !isBrowserTest(file) && !HEAVY_TESTS.includes(file));
